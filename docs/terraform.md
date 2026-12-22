@@ -72,8 +72,40 @@ module "acme" {
 }
 ```
 
-The module creates the realm, its scope catalog, and its clients. The provider
-is configured once at the root; reusable modules inherit it.
+The module can also create notification email accounts and templates:
+
+```hcl
+module "acme" {
+  # ...existing realm, scopes, and clients...
+
+  email_accounts = {
+    "primary" = {
+      host       = "smtp.example.com"
+      port       = 587
+      username   = "notifications@acme.example"
+      password   = var.smtp_password
+      from_email = "notifications@acme.example"
+      from_name  = "Acme Notifications"
+      tls_mode   = "tls"
+      enabled    = true
+    }
+  }
+
+  notification_templates = {
+    "password-reset/email/en" = {
+      name      = "password_reset"
+      channel   = "email"
+      language  = "en"
+      subject   = "Reset your Acme password"
+      body_text = "Use this code to reset your password: {{ .Code }}"
+    }
+  }
+}
+```
+
+The module creates the realm, its scope catalog, clients, notification email
+accounts, and notification templates. The provider is configured once at the
+root; reusable modules inherit it.
 
 ## Resources
 

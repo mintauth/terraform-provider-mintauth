@@ -1,8 +1,9 @@
 # mintauth-realm module
 
-Creates a Citadel realm together with its OAuth scope catalog and OIDC clients.
-The provider must be configured in the root module; this module consumes the
-inherited `mintauth` provider.
+Creates a Citadel realm together with its OAuth scope catalog, OIDC clients,
+notification email accounts, and notification templates. The provider must be
+configured in the root module; this module consumes the inherited `mintauth`
+provider.
 
 ## Usage
 
@@ -40,8 +41,43 @@ module "acme" {
       assigned_scopes            = ["acme:read"]
     }
   }
+
+  email_accounts = {
+    "primary" = {
+      host       = "smtp.example.com"
+      port       = 587
+      username   = "notifications@acme.example"
+      password   = var.smtp_password
+      from_email = "notifications@acme.example"
+      from_name  = "Acme Notifications"
+      tls_mode   = "tls"
+      enabled    = true
+    }
+  }
+
+  notification_templates = {
+    "password-reset/email/en" = {
+      name      = "password_reset"
+      channel   = "email"
+      language  = "en"
+      subject   = "Reset your Acme password"
+      body_text = "Use this code to reset your password: {{ .Code }}"
+      schema    = jsonencode({
+        type = "object"
+        properties = {
+          Code = { type = "string" }
+        }
+        required = ["Code"]
+      })
+    }
+  }
 }
 ```
+
+Each `email_accounts` entry is keyed by account name. Each
+`notification_templates` entry is keyed by a unique Terraform key; the
+`name`, optional `channel` (defaults to `email`), and `language` identify the
+Citadel template.
 
 ## Permissions
 
@@ -62,4 +98,6 @@ permission-management relations are never granted implicitly.
 The module neither authenticates a client nor manages client secrets. The
 provider uses the administrator username/password, and generated client secrets
 should live in your secret manager. `mintauth_client` exposes only
-`client_secret_set`.
+`client_secret_set`. Email account passwords are write-only at Citadel but are
+still retained in Terraform state; pass them from a secret manager or CI
+variable and secure state accordingly.

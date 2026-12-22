@@ -49,3 +49,36 @@ resource "mintauth_client" "this" {
   backchannel_logout_session_required = each.value.backchannel_logout_session_required
   assigned_scopes                     = each.value.assigned_scopes
 }
+
+resource "mintauth_email_account" "this" {
+  for_each = var.email_accounts
+
+  realm_krn        = mintauth_realm.this.krn
+  name             = each.key
+  host             = each.value.host
+  port             = each.value.port
+  username         = each.value.username
+  password         = each.value.password
+  from_email       = each.value.from_email
+  from_name        = each.value.from_name
+  tls_mode         = each.value.tls_mode
+  skip_cert_verify = each.value.skip_cert_verify
+  enabled          = each.value.enabled
+}
+
+resource "mintauth_notification_template" "this" {
+  for_each = var.notification_templates
+
+  realm_krn    = mintauth_realm.this.krn
+  name         = each.value.name
+  channel      = each.value.channel
+  language     = each.value.language
+  description  = each.value.description
+  tags         = each.value.tags
+  active       = each.value.active
+  subject      = each.value.subject
+  body_html    = each.value.body_html
+  body_text    = each.value.body_text
+  schema       = each.value.schema
+  preview_data = each.value.preview_data
+}
