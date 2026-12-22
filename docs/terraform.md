@@ -94,6 +94,32 @@ exposes only `client_secret_set` as a computed boolean, while credential,
 email-account, and identity-provider secrets are sensitive inputs retained in
 Terraform state when configured.
 
+## Data sources
+
+Read-only lookups are available for existing entities:
+
+- `mintauth_realm`, `mintauth_user`, `mintauth_client`, `mintauth_scope`,
+  `mintauth_credential`, `mintauth_signing_key`, `mintauth_group`
+- `mintauth_tenant`, `mintauth_tenant_group`, `mintauth_identity_provider`
+- `mintauth_email_account`, `mintauth_notification_template`,
+  `mintauth_notification_webhook`, `mintauth_notification_delivery`
+
+For example:
+
+```hcl
+data "mintauth_realm" "main" {
+  name = "main"
+}
+
+data "mintauth_client" "existing_app" {
+  realm_krn = data.mintauth_realm.main.krn
+  client_id = "existing-app"
+}
+```
+
+Entities can usually be looked up by canonical KRN or by their natural key
+(realm plus username/client_id/name/path, or tenant plus group path).
+
 ## Secrets and destruction
 
 Keep the administrator password in an environment variable or CI secret store
