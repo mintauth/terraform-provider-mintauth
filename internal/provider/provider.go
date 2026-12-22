@@ -158,7 +158,22 @@ func resolveString(value types.String, envName, fallback string) string {
 }
 
 func (p *mintauthProvider) DataSources(_ context.Context) []func() datasource.DataSource {
-	return nil
+	return []func() datasource.DataSource{
+		newRealmDataSource,
+		newUserDataSource,
+		newClientDataSource,
+		newScopeDataSource,
+		newCredentialDataSource,
+		newSigningKeyDataSource,
+		newGroupDataSource,
+		newTenantDataSource,
+		newTenantGroupDataSource,
+		newIdentityProviderDataSource,
+		newEmailAccountDataSource,
+		newNotificationTemplateDataSource,
+		newNotificationWebhookDataSource,
+		newNotificationDeliveryDataSource,
+	}
 }
 
 func (p *mintauthProvider) Resources(_ context.Context) []func() resource.Resource {

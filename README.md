@@ -71,6 +71,38 @@ only `client_secret_set` as a read-only boolean.
 All resources support `terraform import <address> <krn>` using their canonical
 Citadel KRN.
 
+## Data sources
+
+Read-only lookups are available for existing Citadel entities:
+
+- `mintauth_realm` — by `krn` or unique `name`
+- `mintauth_user` — by `krn` or `realm_krn` + `username`
+- `mintauth_client` — by `krn` or `realm_krn` + `client_id`
+- `mintauth_scope` — by `krn` or `realm_krn` + `name`
+- `mintauth_credential` — by `krn`
+- `mintauth_signing_key` — by `kid`
+- `mintauth_group` — by `krn` or `realm_krn` + `path`
+- `mintauth_tenant` — by `krn` or `realm_krn` + `name`
+- `mintauth_tenant_group` — by `krn` or `tenant_krn` + `path`
+- `mintauth_identity_provider` — by `krn` or `realm_krn` + `name`
+- `mintauth_email_account` — by `realm_krn` + `name`
+- `mintauth_notification_template` — by `realm_krn` + `name` (+ optional `channel`/`language`)
+- `mintauth_notification_webhook` — by `realm_krn`
+- `mintauth_notification_delivery` — by `realm_krn`
+
+Example:
+
+```hcl
+data "mintauth_realm" "main" {
+  name = "main"
+}
+
+data "mintauth_user" "admin" {
+  realm_krn = data.mintauth_realm.main.krn
+  username  = "admin"
+}
+```
+
 ## Development
 
 The provider is the root Go module of this repository:
