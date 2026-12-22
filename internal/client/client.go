@@ -116,9 +116,9 @@ func isLoopbackHost(host string) bool {
 }
 
 type tokenResponse struct {
-	AccessToken string `json:"access_token"`
-	TokenType   string `json:"token_type"`
-	ExpiresIn   int64  `json:"expires_in"`
+	AccessToken string    `json:"access_token"`
+	TokenType   string    `json:"token_type"`
+	ExpiresIn   flexInt64 `json:"expires_in"`
 }
 
 // accessToken returns a cached management token or fetches a fresh one.
@@ -165,7 +165,7 @@ func (c *Client) accessToken(ctx context.Context, refresh bool) (string, error) 
 	if tr.AccessToken == "" {
 		return "", errors.New("Citadel token response did not include an access token")
 	}
-	expiresIn := tr.ExpiresIn
+	expiresIn := int64(tr.ExpiresIn)
 	if expiresIn <= 0 {
 		expiresIn = 60
 	}
@@ -406,6 +406,25 @@ type ClientModel struct {
 	AssignedScopes                   []string          `json:"assigned_scopes,omitempty"`
 	BackchannelLogoutURI             string            `json:"backchannel_logout_uri,omitempty"`
 	BackchannelLogoutSessionRequired bool              `json:"backchannel_logout_session_required,omitempty"`
+}
+
+// UnmarshalJSON accepts protojson's string encoding for int64 TTL fields as
+// well as ordinary JSON numbers.
+func (c *ClientModel) UnmarshalJSON(data []byte) error {
+	type alias ClientModel
+	aux := struct {
+		*alias
+		AccessTokenTTLSeconds  *flexInt64 `json:"access_token_ttl_seconds"`
+		RefreshTokenTTLSeconds *flexInt64 `json:"refresh_token_ttl_seconds"`
+		IDTokenTTLSeconds      *flexInt64 `json:"id_token_ttl_seconds"`
+	}{alias: (*alias)(c)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	c.AccessTokenTTLSeconds = flexInt64ToPtr(aux.AccessTokenTTLSeconds)
+	c.RefreshTokenTTLSeconds = flexInt64ToPtr(aux.RefreshTokenTTLSeconds)
+	c.IDTokenTTLSeconds = flexInt64ToPtr(aux.IDTokenTTLSeconds)
+	return nil
 }
 
 type clientEnvelope struct {
