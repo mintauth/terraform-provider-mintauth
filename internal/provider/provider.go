@@ -190,6 +190,7 @@ func (p *mintauthProvider) Resources(_ context.Context) []func() resource.Resour
 		newTenantMemberResource,
 		newTenantGroupResource,
 		newTenantGroupMemberResource,
+		newPermissionResource,
 		newIdentityProviderResource,
 		newEmailAccountResource,
 		newNotificationTemplateResource,

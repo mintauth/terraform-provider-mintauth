@@ -82,6 +82,7 @@ is configured once at the root; reusable modules inherit it.
 - **Groups:** `mintauth_group`, `mintauth_group_member`
 - **Tenancy:** `mintauth_tenant`, `mintauth_tenant_member`,
   `mintauth_tenant_group`, `mintauth_tenant_group_member`
+- **Permissions:** `mintauth_permission`
 - **Federation:** `mintauth_identity_provider`
 - **Notifications:** `mintauth_email_account`,
   `mintauth_notification_template`, `mintauth_notification_webhook`,
