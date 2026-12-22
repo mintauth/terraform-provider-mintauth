@@ -21,6 +21,21 @@ type EmailAccount struct {
 	Enabled        bool   `json:"enabled,omitempty"`
 }
 
+// UnmarshalJSON accepts protojson's string encoding for the int64 port field
+// as well as an ordinary JSON number.
+func (a *EmailAccount) UnmarshalJSON(data []byte) error {
+	type alias EmailAccount
+	aux := struct {
+		*alias
+		Port flexInt64 `json:"port"`
+	}{alias: (*alias)(a)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	a.Port = int64(aux.Port)
+	return nil
+}
+
 type EmailAccountWrite struct {
 	RealmKRN       string  `json:"realm_krn"`
 	Name           string  `json:"name,omitempty"`
@@ -93,6 +108,21 @@ type TemplateDefinition struct {
 	Subject     string          `json:"subject,omitempty"`
 	BodyHTML    string          `json:"body_html,omitempty"`
 	BodyText    string          `json:"body_text,omitempty"`
+}
+
+// UnmarshalJSON accepts protojson's string encoding for the int64 version
+// field as well as an ordinary JSON number.
+func (t *TemplateDefinition) UnmarshalJSON(data []byte) error {
+	type alias TemplateDefinition
+	aux := struct {
+		*alias
+		Version flexInt64 `json:"version"`
+	}{alias: (*alias)(t)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	t.Version = int64(aux.Version)
+	return nil
 }
 
 type templateSummary struct {
