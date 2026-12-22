@@ -52,3 +52,37 @@ variable "clients" {
   }))
   default = {}
 }
+
+variable "email_accounts" {
+  description = "Realm outbound SMTP email accounts, keyed by account name."
+  type = map(object({
+    host             = string
+    port             = number
+    username         = optional(string)
+    password         = string
+    from_email       = string
+    from_name        = optional(string)
+    tls_mode         = optional(string)
+    skip_cert_verify = optional(bool)
+    enabled          = optional(bool)
+  }))
+  default = {}
+}
+
+variable "notification_templates" {
+  description = "Realm notification templates, keyed by a unique template key (for example \"welcome/email/en\")."
+  type = map(object({
+    name         = string
+    channel      = optional(string)
+    language     = string
+    description  = optional(string)
+    tags         = optional(list(string))
+    active       = optional(bool)
+    subject      = optional(string)
+    body_html    = optional(string)
+    body_text    = optional(string)
+    schema       = optional(string)
+    preview_data = optional(string)
+  }))
+  default = {}
+}

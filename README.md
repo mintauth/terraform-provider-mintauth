@@ -52,7 +52,7 @@ only `client_secret_set` as a read-only boolean.
 ## Repository layout
 
 - Root Go module — Terraform provider source (`main.go`, `internal/`).
-- `modules/mintauth-realm` — reusable realm/scope/client module.
+- `modules/mintauth-realm` — reusable realm, scope, client, email account, and template module.
 - `examples/manage-realm` — runnable realm management example.
 - `docs/terraform.md` — provider documentation.
 

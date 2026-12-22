@@ -17,3 +17,13 @@ output "client_ids" {
   description = "Map of client_id to client_id (input keys), useful for indexing."
   value       = { for clientID, client in mintauth_client.this : clientID => client.client_id }
 }
+
+output "email_account_names" {
+  description = "Map of email account name to account name (input keys)."
+  value       = { for name, account in mintauth_email_account.this : name => account.name }
+}
+
+output "notification_template_versions" {
+  description = "Map of notification template key to the active published version."
+  value       = { for key, template in mintauth_notification_template.this : key => template.version }
+}
