@@ -1,0 +1,61 @@
+name: Terraform Provider
+
+on:
+  pull_request:
+    branches:
+      - '**'
+    paths:
+      - '**.go'
+      - 'go.mod'
+      - 'go.sum'
+      - 'modules/**'
+      - 'examples/**'
+      - '.github/workflows/provider.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '**.go'
+      - 'go.mod'
+      - 'go.sum'
+      - 'modules/**'
+      - 'examples/**'
+      - '.github/workflows/provider.yaml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test Terraform provider
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache: false
+
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./... -count=1
+
+      - name: Check Terraform formatting
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.17.0'
+          terraform_wrapper: false
+
+      - name: Validate Terraform modules and examples
+        run: terraform fmt -check -recursive modules examples

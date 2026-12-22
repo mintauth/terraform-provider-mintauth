@@ -1,0 +1,86 @@
+# Mintauth Terraform provider
+
+Terraform provider for Mintauth/Citadel's `/v1` management API. It authenticates
+with an administrator username and password using the OAuth 2.0 password grant
+through the realm's provisioned public `citadel-admin` client, then uses the
+resulting user access token for management requests.
+
+## Provider configuration
+
+Configure the connection at the root of the Terraform configuration. Keep the
+password out of HCL, tfvars, and state by using the environment variable:
+
+```hcl
+terraform {
+  required_providers {
+    mintauth = {
+      source  = "mintauth/mintauth"
+      version = "~> 0.1"
+    }
+  }
+}
+
+provider "mintauth" {
+  endpoint = "https://api.mintauth.io"
+  realm    = "main"
+  username = var.mintauth_username
+  # password from MINTAUTH_PASSWORD
+}
+```
+
+Environment variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `MINTAUTH_ENDPOINT` | Citadel base URL, e.g. `https://api.mintauth.io` |
+| `MINTAUTH_REALM` | Realm used for username/password authentication (e.g. `main`) |
+| `MINTAUTH_USERNAME` | Administrator username |
+| `MINTAUTH_PASSWORD` | Administrator password |
+| `MINTAUTH_CLIENT_ID` | Optional OAuth client ID for the password grant; defaults to the provisioned public `citadel-admin` client |
+| `MINTAUTH_CA_PEM` | Optional PEM CA bundle for the endpoint |
+
+The endpoint must use HTTPS, except for loopback development endpoints.
+
+Use a dedicated administrator account with the minimum realm permissions needed
+for the resources you manage. Permissions are enforced by Citadel's OpenFGA
+grants on the user, just as they are in the admin console. The provider does not
+return secrets from Citadel; write-only inputs (credential values, email
+account passwords, identity provider client secrets) are sensitive attributes
+and are retained in Terraform state when configured. `mintauth_client` exposes
+only `client_secret_set` as a read-only boolean.
+
+## Repository layout
+
+- Root Go module — Terraform provider source (`main.go`, `internal/`).
+- `modules/mintauth-realm` — reusable realm/scope/client module.
+- `examples/manage-realm` — runnable realm management example.
+- `docs/terraform.md` — provider documentation.
+
+## Resources
+
+- `mintauth_realm`, `mintauth_scope`, `mintauth_client`
+- `mintauth_user`, `mintauth_credential`
+- `mintauth_signing_key`
+- `mintauth_group`, `mintauth_group_member`
+- `mintauth_tenant`, `mintauth_tenant_member`
+- `mintauth_tenant_group`, `mintauth_tenant_group_member`
+- `mintauth_identity_provider`
+- `mintauth_email_account`, `mintauth_notification_template`
+- `mintauth_notification_webhook`, `mintauth_notification_delivery`
+
+All resources support `terraform import <address> <krn>` using their canonical
+Citadel KRN.
+
+## Development
+
+The provider is the root Go module of this repository:
+
+```bash
+go test ./...
+go vet ./...
+go build -o bin/terraform-provider-mintauth .
+terraform fmt -check -recursive modules examples
+```
+
+Use a Terraform CLI configuration with a `dev_overrides` entry for local
+development against a disposable Citadel installation.
