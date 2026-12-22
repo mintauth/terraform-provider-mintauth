@@ -84,3 +84,19 @@ terraform fmt -check -recursive modules examples
 
 Use a Terraform CLI configuration with a `dev_overrides` entry for local
 development against a disposable Citadel installation.
+
+## Release
+
+Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yaml`, which
+tests the provider and uses GoReleaser to publish a GitHub Release containing
+platform zips (`linux`, `darwin`, `windows`), `SHA256SUMS`, and (when GPG
+secrets are configured) `SHA256SUMS.sig`.
+
+Optional signing secrets for Terraform Registry publishing:
+
+- `GPG_PRIVATE_KEY`
+- `GPG_PASSPHRASE`
+
+Without `GPG_PRIVATE_KEY`, releases are published unsigned. The release can also
+be started manually with the `Release` workflow dispatch input naming an
+existing tag.

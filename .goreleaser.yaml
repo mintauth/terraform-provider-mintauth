@@ -1,0 +1,55 @@
+version: 2
+
+project_name: terraform-provider-mintauth
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    mod_timestamp: '{{ .CommitTimestamp }}'
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
+    binary: '{{ .ProjectName }}_v{{ .Version }}'
+
+archives:
+  - formats: [zip]
+    name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
+    # Terraform provider archives must contain only the provider binary.
+    files:
+      - none*
+
+checksum:
+  name_template: SHA256SUMS
+  algorithm: sha256
+
+signs:
+  - artifacts: checksum
+    signature: '${artifact}.sig'
+    args:
+      - --batch
+      - --yes
+      - --pinentry-mode=loopback
+      - --passphrase
+      - '{{ .Env.GPG_PASSPHRASE }}'
+      - --output
+      - ${signature}
+      - --detach-sign
+      - ${artifact}
+
+release:
+  github:
+    owner: mintauth
+    name: terraform-provider-mintauth
+  draft: false
+  prerelease: auto
