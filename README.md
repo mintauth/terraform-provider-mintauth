@@ -64,6 +64,7 @@ only `client_secret_set` as a read-only boolean.
 - `mintauth_group`, `mintauth_group_member`
 - `mintauth_tenant`, `mintauth_tenant_member`
 - `mintauth_tenant_group`, `mintauth_tenant_group_member`
+- `mintauth_permission`
 - `mintauth_identity_provider`
 - `mintauth_email_account`, `mintauth_notification_template`
 - `mintauth_notification_webhook`, `mintauth_notification_delivery`
