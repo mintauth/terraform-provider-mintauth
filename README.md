@@ -92,11 +92,15 @@ tests the provider and uses GoReleaser to publish a GitHub Release containing
 platform zips (`linux`, `darwin`, `windows`), `SHA256SUMS`, and (when GPG
 secrets are configured) `SHA256SUMS.sig`.
 
+The workflow can also be dispatched manually with a tag such as `v0.1.0`: if
+the tag does not exist, the workflow creates and pushes an annotated tag at the
+selected ref before building; if it already exists, the workflow releases that
+existing tag. This lets the release flow create the tag without a separate
+local `git tag` / `git push` step.
+
 Optional signing secrets for Terraform Registry publishing:
 
 - `GPG_PRIVATE_KEY`
 - `GPG_PASSPHRASE`
 
-Without `GPG_PRIVATE_KEY`, releases are published unsigned. The release can also
-be started manually with the `Release` workflow dispatch input naming an
-existing tag.
+Without `GPG_PRIVATE_KEY`, releases are published unsigned.
